@@ -1,0 +1,87 @@
+{% extends "parking/base.html" %}
+
+{% block content %}
+<section class="lot-grid reveal">
+    <aside class="panel panel-pad lot-identity-panel">
+        <div class="page-kicker">Parking lot</div>
+        <h1 class="page-title h1">{{ lot.name }}</h1>
+        <p class="page-copy mb-3">{{ lot.address }}</p>
+        <div class="d-flex flex-wrap gap-2">
+            <span class="status-badge status-available">Active</span>
+            <span class="status-badge">{{ lot.district|default:"No district" }}</span>
+        </div>
+        {% if start_time and end_time %}
+            <div class="info-note mt-3">
+                <span>Selected window</span>
+                <strong>{{ start_time|date:"Y-m-d H:i" }} to {{ end_time|date:"Y-m-d H:i" }}</strong>
+            </div>
+        {% endif %}
+    </aside>
+    <div class="panel panel-pad">
+        <div class="panel-header">
+            <div>
+                <h2 class="section-title h4">Pricing rules</h2>
+                <p class="section-subtitle">Hourly rates grouped by parking space type.</p>
+            </div>
+        </div>
+        {% if pricing_rules %}
+            <div class="table-responsive pricing-table-wrap">
+                <table class="table mb-0 align-middle">
+                    <thead><tr><th>Space type</th><th>Hourly rate</th></tr></thead>
+                    <tbody>
+                        {% for rule in pricing_rules %}
+                            <tr><td class="fw-semibold">{{ rule.space_type.name }}</td><td><span class="mono fw-bold">{{ rule.hourly_rate }}</span></td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state py-4"><h3 class="h5">No active pricing rule.</h3><p class="mb-0">Administrators can add pricing rules for each space type.</p></div>
+        {% endif %}
+    </div>
+</section>
+
+<section class="panel panel-pad reveal reveal-delay-1 mt-4">
+    <div class="panel-header lot-space-header">
+        <div>
+            <h2 class="section-title h4">Spaces</h2>
+            <p class="section-subtitle">Inspect a space schedule before booking. Reserve is available only when a complete search time window is selected.</p>
+        </div>
+        <a class="btn btn-outline-primary btn-sm" href="{% url 'parking:parking_search' %}{% if window_query %}?{{ window_query }}{% endif %}">Back to lots</a>
+    </div>
+    <div class="space-grid space-grid-roomy">
+        {% for space in spaces %}
+            <article class="space-chip space-card-action {% if space.is_blocked %}space-muted{% endif %}">
+                <div class="space-card-top">
+                    <div>
+                        <div class="space-code mono">{{ space.space_code }}</div>
+                        <div class="space-meta">{{ space.space_type.name }}</div>
+                    </div>
+                    {% if not has_time_window %}
+                        <span class="status-badge">--</span>
+                    {% elif space.is_blocked %}
+                        <span class="status-badge status-reserved">Blocked</span>
+                    {% else %}
+                        <span class="status-badge status-{{ space.status }}">{{ space.get_status_display }}</span>
+                    {% endif %}
+                </div>
+                <div class="space-ev-row">
+                    {% if space.supports_ev %}
+                        <span class="status-badge status-available">EV ready</span>
+                    {% else %}
+                        <span class="status-badge">No EV</span>
+                    {% endif %}
+                </div>
+                <div class="space-card-footer space-actions">
+                    <a class="btn btn-outline-primary btn-sm" href="{{ space.detail_url }}">View space</a>
+                    {% if user.is_authenticated and not is_admin and has_time_window and space.status == "available" and not space.is_blocked %}
+                        <a class="btn btn-primary btn-sm" href="{{ space.reserve_url }}">Reserve</a>
+                    {% endif %}
+                </div>
+            </article>
+        {% empty %}
+            <div class="empty-state"><h3 class="h5">No spaces created yet.</h3><p class="mb-0">This lot is active but has no registered spaces.</p></div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

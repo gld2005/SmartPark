@@ -1,0 +1,32 @@
+{% extends "parking/base.html" %}
+
+{% block content %}
+<section class="auth-wrap reveal">
+    <div class="auth-story">
+        <div class="page-kicker">Secure access</div>
+        <h1 class="page-title">Login to continue parking operations.</h1>
+        <p class="page-copy">Use a driver account to reserve parking spaces, or use an admin account to manage lots and spaces.</p>
+    </div>
+    <div class="auth-card">
+        <h2 class="section-title h3">Login</h2>
+        <p class="section-subtitle mb-4">Enter your SmartPark credentials.</p>
+        <form method="post">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+            {% endif %}
+            {% for field in form %}
+                <div class="mb-3">
+                    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    <div class="form-text-sp">Required for account verification.</div>
+                    {% for error in field.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+            <button class="btn btn-primary w-100" type="submit">Login</button>
+        </form>
+    </div>
+</section>
+{% endblock %}

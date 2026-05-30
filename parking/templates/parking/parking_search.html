@@ -1,0 +1,126 @@
+{% extends "parking/base.html" %} {% block content %}
+<section class="panel panel-pad reveal mb-4">
+  <div class="panel-header">
+    <div>
+      <div class="page-kicker">Lot search</div>
+      <h1 class="section-title h2">Choose a parking lot first</h1>
+      <p class="section-subtitle">
+        Filter by district, space type, EV support, and half-hour reservation
+        window. Availability is calculated only after a complete time window is
+        selected.
+      </p>
+    </div>
+  </div>
+  <form method="get" class="search-grid mt-3">
+    <div>
+      <label class="form-label" for="{{ form.district.id_for_label }}"
+        >District</label
+      >
+      {{ form.district }}
+      {% if districts %}
+      <datalist id="districts">
+        {% for d in districts %}
+        <option value="{{ d }}"></option>
+        {% endfor %}
+      </datalist>
+      {% endif %}
+    </div>
+    <div>
+      <label class="form-label" for="{{ form.space_type.id_for_label }}"
+        >Space type</label
+      >
+      {{ form.space_type }}
+    </div>
+    <div>
+      <label class="form-label" for="{{ form.start_date.id_for_label }}"
+        >Start date</label
+      >
+      {{ form.start_date }}
+    </div>
+    <div>
+      <label class="form-label" for="{{ form.start_time_slot.id_for_label }}"
+        >Start time</label
+      >
+      {{ form.start_time_slot }}
+    </div>
+    <div>
+      <label class="form-label" for="{{ form.end_date.id_for_label }}"
+        >End date</label
+      >
+      {{ form.end_date }}
+    </div>
+    <div>
+      <label class="form-label" for="{{ form.end_time_slot.id_for_label }}"
+        >End time</label
+      >
+      {{ form.end_time_slot }}
+    </div>
+    <div class="form-check align-self-end mb-2">
+      {{ form.ev_support }}
+      <label class="form-check-label" for="{{ form.ev_support.id_for_label }}"
+        >EV support required</label
+      >
+    </div>
+    <div class="align-self-end">
+      <button class="btn btn-primary w-100" type="submit">Search lots</button>
+    </div>
+  </form>
+  {% if form.errors %}
+  <div class="alert alert-danger mt-3">{{ form.errors }}</div>
+  {% endif %}
+</section>
+
+{% if lots %}
+<section class="panel table-shell reveal reveal-delay-1">
+  <div class="table-responsive">
+    <table class="table mb-0 align-middle">
+      <thead>
+        <tr>
+          <th>Lot</th>
+          <th>District</th>
+          <th>Available spaces</th>
+          <th>EV</th>
+          <th class="text-end">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for lot in lots %}
+        <tr>
+          <td class="fw-semibold">{{ lot.name }}</td>
+          <td>{{ lot.district|default:"-" }}</td>
+          <td>
+            {% if has_time_window %}<span class="mono fw-bold"
+              >{{ lot.available_count }}/{{ lot.total_count }}</span
+            >{% else %}<span class="text-muted fw-semibold">--</span>{% endif %}
+          </td>
+          <td>
+            {% if lot.ev_space_count %}<span
+              class="status-badge status-available"
+              >Yes</span
+            >{% else %}<span class="text-muted">No</span>{% endif %}
+          </td>
+          <td class="text-end">
+            <a
+              class="btn btn-primary btn-sm"
+              href="{% url 'parking:parking_lot_detail' lot.pk %}{% if lot.query_string %}?{{ lot.query_string }}{% endif %}"
+              >View lot</a
+            >
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% else %}
+<section class="empty-state reveal reveal-delay-1">
+  <h2 class="h4">No parking lots match this search.</h2>
+  <p>
+    Adjust the district, time window, space type, or EV filter to broaden the
+    search.
+  </p>
+  <a class="btn btn-outline-primary" href="{% url 'parking:parking_search' %}"
+    >Reset filters</a
+  >
+</section>
+{% endif %} {% endblock %}

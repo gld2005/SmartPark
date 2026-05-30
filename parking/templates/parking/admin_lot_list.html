@@ -1,0 +1,51 @@
+{% extends "parking/base.html" %}
+
+{% block content %}
+<section class="panel panel-pad reveal mb-4">
+    <div class="panel-header">
+        <div>
+            <div class="page-kicker">Admin</div>
+            <h1 class="section-title h2">Parking lots</h1>
+            <p class="section-subtitle">Open one lot to view its spaces and recent reservation records.</p>
+        </div>
+        <a class="btn btn-primary" href="{% url 'parking:admin_lot_create' %}">Add lot</a>
+    </div>
+</section>
+
+<section class="panel table-shell reveal reveal-delay-1">
+    <div class="table-responsive">
+        <table class="table mb-0 align-middle">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>District</th>
+                    <th>Address</th>
+                    <th>Spaces</th>
+                    <th>Active reservations</th>
+                    <th>Active</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for lot in lots %}
+                    <tr>
+                        <td class="fw-semibold">{{ lot.name }}</td>
+                        <td>{{ lot.district|default:"-" }}</td>
+                        <td>{{ lot.address }}</td>
+                        <td><span class="mono fw-bold">{{ lot.actual_space_count }}</span></td>
+                        <td><span class="mono fw-bold">{{ lot.active_reservation_count }}</span></td>
+                        <td>{% if lot.is_active %}<span class="status-badge status-available">Yes</span>{% else %}<span class="status-badge status-disabled">No</span>{% endif %}</td>
+                        <td class="text-end">
+                            <a class="btn btn-primary btn-sm" href="{% url 'parking:admin_lot_detail' lot.pk %}">View</a>
+                            <a class="btn btn-outline-primary btn-sm" href="{% url 'parking:admin_lot_update' lot.pk %}">Edit</a>
+                            <a class="btn btn-outline-danger btn-sm" href="{% url 'parking:admin_lot_delete' lot.pk %}">Delete</a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="7" class="text-muted">No parking lots yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

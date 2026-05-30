@@ -1,0 +1,22 @@
+{% extends "parking/base.html" %}
+
+{% block content %}
+<section class="auth-wrap reveal">
+    <div class="auth-story">
+        <div class="page-kicker">Admin delete</div>
+        <h1 class="page-title">Confirm {{ object_type }} change.</h1>
+        <p class="page-copy">{{ warning }}</p>
+    </div>
+    <div class="auth-card">
+        <h2 class="section-title h3">{{ object }}</h2>
+        <form method="post" class="mt-4" action="{{ delete_url }}">
+            {% csrf_token %}
+            {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
+            <div class="d-flex flex-wrap gap-2">
+                <button class="btn btn-outline-danger" type="submit" {% if disable_submit %}disabled{% endif %}>Confirm</button>
+                <a class="btn btn-outline-secondary" href="{{ cancel_url }}">Cancel</a>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

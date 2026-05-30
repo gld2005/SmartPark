@@ -1,0 +1,22 @@
+{% extends "parking/base.html" %}
+
+{% block content %}
+<section class="auth-wrap reveal">
+    <div class="auth-story">
+        <div class="page-kicker">Delete vehicle</div>
+        <h1 class="page-title">Remove this vehicle from your account.</h1>
+        <p class="page-copy">Deleting a vehicle removes it from future reservation selection. Existing records may still reference previous reservations.</p>
+    </div>
+    <div class="auth-card">
+        <h2 class="section-title h3">Confirm deletion</h2>
+        <form method="post">
+            {% csrf_token %}
+            <p>Delete vehicle <strong class="mono">{{ vehicle.plate_no }}</strong>?</p>
+            <div class="d-flex flex-wrap gap-2">
+                <button class="btn btn-outline-danger" type="submit">Delete</button>
+                <a class="btn btn-outline-secondary" href="{% url 'parking:vehicle_list' %}">Cancel</a>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

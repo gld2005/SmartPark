@@ -1,0 +1,52 @@
+{% extends "parking/base.html" %}
+
+{% block content %}
+<section class="panel panel-pad reveal mb-4">
+    <div class="panel-header">
+        <div>
+            <div class="page-kicker">Vehicle profile</div>
+            <h1 class="section-title h2">My vehicles</h1>
+            <p class="section-subtitle">Register vehicles before creating parking reservations.</p>
+        </div>
+        <a class="btn btn-primary" href="{% url 'parking:vehicle_create' %}">Add vehicle</a>
+    </div>
+</section>
+
+{% if vehicles %}
+    <section class="panel table-shell reveal reveal-delay-1">
+        <div class="table-responsive">
+            <table class="table mb-0 align-middle">
+                <thead>
+                    <tr>
+                        <th>Plate no</th>
+                        <th>Brand</th>
+                        <th>Model</th>
+                        <th>Color</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for vehicle in vehicles %}
+                        <tr>
+                            <td><span class="mono fw-bold">{{ vehicle.plate_no }}</span></td>
+                            <td>{{ vehicle.brand|default:"-" }}</td>
+                            <td>{{ vehicle.model|default:"-" }}</td>
+                            <td>{{ vehicle.color|default:"-" }}</td>
+                            <td class="text-end">
+                                <a class="btn btn-outline-primary btn-sm" href="{% url 'parking:vehicle_update' vehicle.pk %}">Edit</a>
+                                <a class="btn btn-outline-danger btn-sm" href="{% url 'parking:vehicle_delete' vehicle.pk %}">Delete</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% else %}
+    <section class="empty-state reveal reveal-delay-1">
+        <h2 class="h4">No vehicles added yet.</h2>
+        <p>Add a vehicle first. Reservations need a linked plate number.</p>
+        <a class="btn btn-primary" href="{% url 'parking:vehicle_create' %}">Add vehicle</a>
+    </section>
+{% endif %}
+{% endblock %}

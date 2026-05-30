@@ -1,0 +1,45 @@
+{% extends "parking/base.html" %}
+
+{% block content %}
+<section class="panel panel-pad reveal mb-4">
+    <div class="panel-header">
+        <div>
+            <div class="page-kicker">Admin</div>
+            <h1 class="section-title h2">Users</h1>
+            <p class="section-subtitle">View registered phone numbers, roles, vehicles, and reservation counts.</p>
+        </div>
+        <a class="btn btn-outline-primary" href="{% url 'parking:admin_dashboard' %}">Back to home</a>
+    </div>
+</section>
+
+<section class="panel table-shell reveal reveal-delay-1">
+    <div class="table-responsive">
+        <table class="table mb-0 align-middle">
+            <thead>
+                <tr>
+                    <th>Phone number</th>
+                    <th>Username</th>
+                    <th>Role</th>
+                    <th>Vehicles</th>
+                    <th>Reservations</th>
+                    <th>Staff</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for account in users %}
+                    <tr>
+                        <td class="mono fw-bold">{{ account.userprofile.phone|default:"--" }}</td>
+                        <td>{{ account.username }}</td>
+                        <td><span class="status-badge status-available">{{ account.userprofile.get_role_display|default:"Driver" }}</span></td>
+                        <td class="mono fw-bold">{{ account.vehicle_count }}</td>
+                        <td class="mono fw-bold">{{ account.reservation_count }}</td>
+                        <td>{% if account.is_staff %}<span class="status-badge status-held">Yes</span>{% else %}<span class="text-muted">No</span>{% endif %}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="6" class="text-muted">No users found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

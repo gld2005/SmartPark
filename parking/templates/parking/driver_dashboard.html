@@ -1,0 +1,27 @@
+{% extends "parking/base.html" %}
+
+{% block content %}
+<section class="panel panel-pad reveal mb-4">
+    <div class="page-kicker">Driver workspace</div>
+    <h1 class="page-title">Your parking command center.</h1>
+    <p class="page-copy mb-0">Manage vehicles, search available parking spaces, and review reservation status from one focused dashboard.</p>
+</section>
+
+<div class="action-grid reveal reveal-delay-1">
+    <a class="action-tile" href="{% url 'parking:vehicle_list' %}">
+        <span class="action-index">01</span>
+        <span class="action-title">Manage vehicles</span>
+        <p class="action-copy">Add or update vehicle profiles before creating a reservation.</p>
+    </a>
+    <a class="action-tile" href="{% url 'parking:parking_search' %}">
+        <span class="action-index">02</span>
+        <span class="action-title">Search parking</span>
+        <p class="action-copy">Compare districts, EV support, and available spaces.</p>
+    </a>
+    <a class="action-tile" href="{% url 'parking:reservation_list' %}">
+        <span class="action-index">03</span>
+        <span class="action-title">Review reservations</span>
+        <p class="action-copy">Check payment status, confirm bookings, or cancel future reservations.</p>
+    </a>
+</div>
+{% endblock %}

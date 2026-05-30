@@ -1,0 +1,74 @@
+{% extends "parking/base.html" %}
+
+{% block content %}
+<section class="auth-wrap reveal reservation-wrap">
+    <div class="auth-story reservation-story">
+        <div class="page-kicker">Reservation</div>
+        <h1 class="page-title text-light">Confirm your parking window and deposit.</h1>
+        <p class="page-copy text-light-soft">Reservations use whole-hour or half-hour slots. A booked space becomes available for new reservations 30 minutes after the previous booking ends.</p>
+        <div class="warning-card mt-4">
+            <h2 class="h5">Deposit forfeiture policy</h2>
+            <p class="mb-0">If the vehicle remains in the space more than 10 minutes after the reservation end time, the refundable deposit will not be returned. Deposit values depend on the selected district and space type.</p>
+        </div>
+    </div>
+    <div class="auth-card reservation-card">
+        <h2 class="section-title h3">Confirm reservation</h2>
+        <p class="section-subtitle mb-4">Choose your vehicle and confirm the locked space and time window. Dates and times are fixed from the selected search window.</p>
+
+        {% if selected_space %}
+            <div class="selected-box mb-3">
+                <strong>Selected space</strong>
+                <div>{{ selected_space.lot.name }} · Space {{ selected_space.space_code }} · {{ selected_space.space_type.name }}</div>
+            </div>
+        {% endif %}
+
+        <div class="amount-panel mb-4">
+            <div><span>Parking duration</span><strong>{{ pricing.duration_hours }} hours</strong></div>
+            <div><span>Hourly rate</span><strong>{{ pricing.hourly_rate }}</strong></div>
+            <div><span>Parking fee</span><strong>{{ pricing.parking_fee }}</strong></div>
+            <div><span>Refundable deposit</span><strong>{{ pricing.deposit_amount }}</strong></div>
+            <div class="amount-total"><span>Amount due now</span><strong>{{ pricing.amount_due }}</strong></div>
+            <p class="small text-muted mb-0">Deposit is fully refunded after a completed reservation if no overtime is detected. Overtime beyond the 10-minute grace period forfeits the deposit.</p>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+            {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+
+            <div class="mb-3">
+                <label class="form-label" for="{{ form.vehicle.id_for_label }}">Vehicle</label>
+                {{ form.vehicle }}
+                {% for error in form.vehicle.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+            </div>
+
+            <input type="hidden" name="space" value="{% if selected_space %}{{ selected_space.pk }}{% else %}{{ form.space.value|default:'' }}{% endif %}">
+            <input type="hidden" name="start_date" value="{{ preview_start_time|date:'Y-m-d' }}">
+            <input type="hidden" name="start_time_slot" value="{{ preview_start_time|date:'H:i' }}">
+            <input type="hidden" name="end_date" value="{{ preview_end_time|date:'Y-m-d' }}">
+            <input type="hidden" name="end_time_slot" value="{{ preview_end_time|date:'H:i' }}">
+
+            <div class="locked-window-card mb-3">
+                <div>
+                    <span>Space</span>
+                    <strong>{% if selected_space %}{{ selected_space.lot.name }} - {{ selected_space.space_code }}{% else %}--{% endif %}</strong>
+                </div>
+                <div>
+                    <span>Start</span>
+                    <strong>{% if preview_start_time %}{{ preview_start_time|date:"Y-m-d H:i" }}{% else %}--{% endif %}</strong>
+                </div>
+                <div>
+                    <span>End</span>
+                    <strong>{% if preview_end_time %}{{ preview_end_time|date:"Y-m-d H:i" }}{% else %}--{% endif %}</strong>
+                </div>
+            </div>
+
+            {% for error in form.space.errors %}<div class="text-danger small mt-1 mb-2">{{ error }}</div>{% endfor %}
+            {% for error in form.start_date.errors %}<div class="text-danger small mt-1 mb-2">{{ error }}</div>{% endfor %}
+            {% for error in form.end_date.errors %}<div class="text-danger small mt-1 mb-2">{{ error }}</div>{% endfor %}
+
+            <div class="alert alert-warning">Confirm the end time carefully. Staying more than 10 minutes beyond the end time forfeits the refundable deposit.</div>
+            <div class="d-flex flex-wrap gap-2"><button class="btn btn-primary" type="submit">Create reservation</button><a class="btn btn-outline-secondary" href="{% if selected_space %}{% url 'parking:parking_space_detail' selected_space.pk %}{% else %}{% url 'parking:parking_search' %}{% endif %}">Cancel</a></div>
+        </form>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends "parking/base.html" %}
+
+{% block content %}
+<section class="panel panel-pad reveal mb-4">
+    <div class="panel-header">
+        <div>
+            <div class="page-kicker">Admin</div>
+            <h1 class="section-title h2">Spaces by parking lot</h1>
+            <p class="section-subtitle">Open a lot first, then inspect its spaces, availability window, and recent reservations.</p>
+        </div>
+        <a class="btn btn-primary" href="{% url 'parking:admin_space_create' %}">Add space</a>
+    </div>
+</section>
+
+<section class="panel table-shell reveal reveal-delay-1">
+    <div class="table-responsive">
+        <table class="table mb-0 align-middle">
+            <thead>
+                <tr>
+                    <th>Lot</th>
+                    <th>District</th>
+                    <th>Spaces</th>
+                    <th>Active</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for lot in lots %}
+                    <tr>
+                        <td class="fw-semibold">{{ lot.name }}</td>
+                        <td>{{ lot.district|default:"-" }}</td>
+                        <td class="mono fw-bold">{{ lot.space_count }}</td>
+                        <td>{% if lot.is_active %}<span class="status-badge status-available">Yes</span>{% else %}<span class="status-badge status-disabled">No</span>{% endif %}</td>
+                        <td class="text-end"><a class="btn btn-primary btn-sm" href="{% url 'parking:admin_lot_detail' lot.pk %}">View spaces</a></td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="5" class="text-muted">No parking lots yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="panel table-shell reveal reveal-delay-2 mt-4">
+    <div class="panel-header panel-pad pb-0 mb-0">
+        <div>
+            <h2 class="section-title h4">All spaces</h2>
+            <p class="section-subtitle">Edit or safely delete individual parking spaces.</p>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="table mb-0 align-middle">
+            <thead>
+                <tr>
+                    <th>Lot</th>
+                    <th>Space</th>
+                    <th>Type</th>
+                    <th>Status</th>
+                    <th>EV</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for space in spaces %}
+                    <tr>
+                        <td>{{ space.lot.name }}</td>
+                        <td class="mono fw-bold">{{ space.space_code }}</td>
+                        <td>{{ space.space_type.name }}</td>
+                        <td><span class="status-badge status-{{ space.status }}">{{ space.get_status_display }}</span></td>
+                        <td>{% if space.supports_ev %}<span class="status-badge status-available">Yes</span>{% else %}<span class="text-muted">No</span>{% endif %}</td>
+                        <td class="text-end">
+                            <a class="btn btn-outline-secondary btn-sm" href="{% url 'parking:admin_space_update' space.pk %}">Edit</a>
+                            <a class="btn btn-outline-danger btn-sm" href="{% url 'parking:admin_space_delete' space.pk %}?next={% url 'parking:admin_space_list' %}">Delete</a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="6" class="text-muted">No parking spaces yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

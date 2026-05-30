@@ -1,0 +1,63 @@
+{% extends "parking/base.html" %}
+
+{% block content %}
+<section class="panel panel-pad reveal mb-4">
+    <div class="panel-header">
+        <div>
+            <div class="page-kicker">Driver records</div>
+            <h1 class="section-title h2">My reservations</h1>
+            <p class="section-subtitle">Track booking status, payment state, deposit refund, and overtime outcome.</p>
+        </div>
+        <a class="btn btn-primary" href="{% url 'parking:parking_search' %}">Create reservation</a>
+    </div>
+</section>
+
+{% if reservations %}
+<section class="panel table-shell reveal reveal-delay-1">
+    <div class="table-responsive">
+        <table class="table mb-0 align-middle">
+            <thead><tr><th>Status</th><th>Lot</th><th>Space</th><th>Vehicle</th><th>Start</th><th>End</th><th>Amount</th><th>Payment / Deposit</th><th class="text-end">Action</th></tr></thead>
+            <tbody>
+                {% for reservation in reservations %}
+                    <tr>
+                        <td>
+                            <span class="status-badge status-{{ reservation.status }}">{{ reservation.get_status_display }}</span>
+                            {% if reservation.status == completed_status and not reservation.overtime_detected %}<div class="small text-success mt-1">Completed · full deposit refunded</div>{% endif %}
+                            {% if reservation.overtime_detected %}<div class="small text-danger mt-1">Overtime detected · deposit forfeited{% if reservation.overtime_minutes %} ({{ reservation.overtime_minutes }} min){% endif %}</div>{% endif %}
+                        </td>
+                        <td class="fw-semibold">{{ reservation.space.lot.name }}</td>
+                        <td><span class="mono fw-bold">{{ reservation.space.space_code }}</span></td>
+                        <td><span class="mono">{{ reservation.vehicle.plate_no }}</span></td>
+                        <td>{{ reservation.start_time|date:"Y-m-d H:i" }}</td>
+                        <td>{{ reservation.end_time|date:"Y-m-d H:i" }}</td>
+                        <td><span class="mono">{{ reservation.total_amount }}</span></td>
+                        <td>
+                            {% if reservation.status == cancelled_status and reservation.deposit_status == "refunded" %}
+                                <span class="status-badge status-refunded">Full refund issued</span>
+                            {% elif reservation.payment %}
+                                <span class="status-badge status-{{ reservation.payment.status }}">{{ reservation.payment.get_status_display }}</span>
+                            {% else %}
+                                <span class="status-badge status-unpaid">Unpaid</span>
+                            {% endif %}
+                            <div class="small text-muted mt-1">Deposit: {{ reservation.deposit_amount }} · {{ reservation.get_deposit_status_display }}</div>
+                        </td>
+                        <td class="text-end">
+                            {% if reservation.status == pending_status %}
+                                <form method="post" action="{% url 'parking:reservation_pay' reservation.pk %}" class="d-inline">{% csrf_token %}<button class="btn btn-primary btn-sm" type="submit">Pay</button></form>
+                            {% endif %}
+                            {% if reservation.status in cancellable_statuses and reservation.start_time > now %}
+                                <form method="post" action="{% url 'parking:reservation_cancel' reservation.pk %}" class="d-inline">{% csrf_token %}<button class="btn btn-outline-danger btn-sm" type="submit">Cancel</button></form>
+                            {% elif reservation.status != pending_status %}
+                                <span class="text-muted">No action</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% else %}
+<section class="empty-state reveal reveal-delay-1"><h2 class="h4">No reservations yet.</h2><p>Create your first reservation after adding a vehicle and selecting an available parking space.</p><a class="btn btn-primary" href="{% url 'parking:parking_search' %}">Create reservation</a></section>
+{% endif %}
+{% endblock %}

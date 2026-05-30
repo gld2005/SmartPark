@@ -1,0 +1,127 @@
+{% extends "parking/base.html" %}
+
+{% block content %}
+<section class="panel panel-pad reveal mb-4">
+    <div class="panel-header">
+        <div>
+            <div class="page-kicker">Admin lot detail</div>
+            <h1 class="section-title h2">{{ lot.name }}</h1>
+            <p class="section-subtitle">{{ lot.address }} · {{ lot.district|default:"No district" }}</p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a class="btn btn-outline-primary" href="{% url 'parking:admin_lot_list' %}">Back to lots</a>
+            <a class="btn btn-outline-danger" href="{% url 'parking:admin_lot_delete' lot.pk %}">Delete lot</a>
+            <a class="btn btn-primary" href="{% url 'parking:admin_space_create' %}?lot={{ lot.pk }}">Add space</a>
+        </div>
+    </div>
+</section>
+
+<section class="panel panel-pad reveal reveal-delay-1 mb-4">
+    <div class="panel-header mb-3">
+        <div>
+            <h2 class="section-title h4">Availability window</h2>
+            <p class="section-subtitle mb-0">Choose a complete half-hour time window to calculate space availability in this lot.</p>
+        </div>
+        {% if has_time_window %}<span class="status-badge status-available">{{ start_time|date:"Y-m-d H:i" }} to {{ end_time|date:"Y-m-d H:i" }}</span>{% else %}<span class="status-badge status-held">Window required</span>{% endif %}
+    </div>
+    <form method="get" class="search-grid admin-window-grid">
+        <div>
+            <label class="form-label" for="{{ form.start_date.id_for_label }}">Start date</label>
+            {{ form.start_date }}
+        </div>
+        <div>
+            <label class="form-label" for="{{ form.start_time_slot.id_for_label }}">Start time</label>
+            {{ form.start_time_slot }}
+        </div>
+        <div>
+            <label class="form-label" for="{{ form.end_date.id_for_label }}">End date</label>
+            {{ form.end_date }}
+        </div>
+        <div>
+            <label class="form-label" for="{{ form.end_time_slot.id_for_label }}">End time</label>
+            {{ form.end_time_slot }}
+        </div>
+        <div class="search-action"><button class="btn btn-primary w-100" type="submit">Update availability</button></div>
+    </form>
+</section>
+
+<section class="panel table-shell reveal reveal-delay-2 mb-4">
+    <div class="panel-header panel-pad pb-0 mb-0">
+        <div>
+            <h2 class="section-title h4">Spaces in this lot</h2>
+            <p class="section-subtitle">Status is calculated only after the selected availability window is complete. Open View space for a date-level half-hour schedule.</p>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="table mb-0 align-middle">
+            <thead>
+                <tr>
+                    <th>Space</th>
+                    <th>Type</th>
+                    <th>Window status</th>
+                    <th>EV</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for space in spaces %}
+                    <tr>
+                        <td><span class="mono fw-bold">{{ space.space_code }}</span></td>
+                        <td>{{ space.space_type.name }}</td>
+                        <td>{% if has_time_window %}<span class="status-badge status-{{ space.window_class }}">{{ space.window_label }}</span>{% else %}<span class="text-muted">--</span>{% endif %}</td>
+                        <td>{% if space.supports_ev %}<span class="status-badge status-available">Yes</span>{% else %}<span class="text-muted">No</span>{% endif %}</td>
+                        <td class="text-end">
+                            <a class="btn btn-outline-primary btn-sm" href="{{ space.detail_url }}">View space</a>
+                            <a class="btn btn-outline-secondary btn-sm" href="{% url 'parking:admin_space_update' space.pk %}">Edit</a>
+                            <a class="btn btn-outline-danger btn-sm" href="{% url 'parking:admin_space_delete' space.pk %}?next={{ request.get_full_path|urlencode }}">Delete</a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="5" class="text-muted">No spaces in this lot.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="panel table-shell reveal reveal-delay-3">
+    <div class="panel-header panel-pad pb-0 mb-0">
+        <div>
+            <h2 class="section-title h4">Recent reservations in this lot</h2>
+            <p class="section-subtitle">Includes driver phone, vehicle, status, time window, and amount.</p>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="table mb-0 align-middle">
+            <thead>
+                <tr>
+                    <th>Driver phone</th>
+                    <th>Vehicle</th>
+                    <th>Space</th>
+                    <th>Status</th>
+                    <th>Amount</th>
+                    <th>Deposit</th>
+                    <th>Start</th>
+                    <th>End</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for reservation in reservations %}
+                    <tr>
+                        <td class="mono">{{ reservation.user.userprofile.phone|default:reservation.user.username }}</td>
+                        <td class="mono">{{ reservation.vehicle.plate_no }}</td>
+                        <td class="mono fw-bold">{{ reservation.space.space_code }}</td>
+                        <td><span class="status-badge status-{{ reservation.status }}">{{ reservation.get_status_display }}</span></td>
+                        <td class="mono">{{ reservation.total_amount }}</td>
+                        <td><span class="mono">{{ reservation.deposit_amount }}</span> · {{ reservation.get_deposit_status_display }}</td>
+                        <td>{{ reservation.start_time|date:"Y-m-d H:i" }}</td>
+                        <td>{{ reservation.end_time|date:"Y-m-d H:i" }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="8" class="text-muted">No reservations for this lot yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

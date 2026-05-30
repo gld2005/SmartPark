@@ -1,0 +1,31 @@
+{% extends "parking/base.html" %}
+
+{% block content %}
+<section class="auth-wrap reveal">
+    <div class="auth-story">
+        <div class="page-kicker">Vehicle setup</div>
+        <h1 class="page-title">Keep vehicle records ready for booking.</h1>
+        <p class="page-copy">Each reservation links one driver, one registered vehicle, one parking space, and one time period.</p>
+    </div>
+    <div class="auth-card">
+        <h2 class="section-title h3">{{ title }}</h2>
+        <p class="section-subtitle mb-4">Use the official plate number for reliable reservation records.</p>
+        <form method="post">
+            {% csrf_token %}
+            {% for field in form %}
+                <div class="mb-3">
+                    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% for error in field.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+            <div class="d-flex flex-wrap gap-2">
+                <button class="btn btn-primary" type="submit">Save</button>
+                <a class="btn btn-outline-secondary" href="{% url 'parking:vehicle_list' %}">Cancel</a>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

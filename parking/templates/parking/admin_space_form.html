@@ -1,0 +1,45 @@
+{% extends "parking/base.html" %}
+
+{% block content %}
+<section class="auth-wrap reveal">
+    <div class="auth-story">
+        <div class="page-kicker">Admin form</div>
+        <h1 class="page-title">Configure a precise parking space.</h1>
+        <p class="page-copy">Each space belongs to one lot, one type, one code, and one operating status.</p>
+    </div>
+    <div class="auth-card">
+        <h2 class="section-title h3">{{ title }}</h2>
+        <form method="post" class="mt-4">
+            {% csrf_token %}
+            {% if selected_lot %}
+                <div class="mb-3 locked-field">
+                    <label class="form-label">Lot</label>
+                    <div class="locked-value">{{ selected_lot.name }} · {{ selected_lot.district|default:"No district" }}</div>
+                    <input type="hidden" name="lot" value="{{ selected_lot.pk }}">
+                </div>
+            {% endif %}
+            {% for field in form %}
+                {% if selected_lot and field.name == "lot" %}
+                {% else %}
+                    <div class="mb-3">
+                        {% if field.field.widget.input_type == "checkbox" %}
+                            <div class="form-check">
+                                {{ field }}
+                                <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            </div>
+                        {% else %}
+                            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                        {% endif %}
+                        {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                    </div>
+                {% endif %}
+            {% endfor %}
+            <div class="d-flex flex-wrap gap-2">
+                <button class="btn btn-primary" type="submit">Save</button>
+                <a class="btn btn-outline-secondary" href="{{ cancel_url|default:'/admin-dashboard/spaces/' }}">Cancel</a>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

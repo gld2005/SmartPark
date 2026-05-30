@@ -1,0 +1,58 @@
+{% extends "parking/base.html" %}
+
+{% block content %}
+<section class="panel panel-pad reveal mb-4">
+    <div class="page-kicker">Admin home</div>
+    <h1 class="page-title">Parking operations dashboard</h1>
+    <p class="page-copy mb-0">Start from users or parking lots. Lot availability is calculated after an admin selects a complete reservation window.</p>
+</section>
+
+<section class="metric-grid reveal reveal-delay-1 mb-4">
+    <a class="metric-card metric-card-link" href="{% url 'parking:admin_user_list' %}"><div class="metric-label">Users</div><div class="metric-value mono">{{ metrics.total_users }}</div><div class="metric-hint">View phones and vehicle counts</div></a>
+    <a class="metric-card metric-card-link" href="{% url 'parking:admin_lot_list' %}"><div class="metric-label">Lots</div><div class="metric-value mono">{{ metrics.total_lots }}</div><div class="metric-hint">Open lot-level management</div></a>
+    <a class="metric-card metric-card-link" href="{% url 'parking:admin_space_list' %}"><div class="metric-label">Spaces</div><div class="metric-value mono">{{ metrics.total_spaces }}</div><div class="metric-hint">Manage spaces by lot</div></a>
+    <div class="metric-card"><div class="metric-label">Reservations</div><div class="metric-value mono">{{ metrics.total_reservations }}</div></div>
+    <div class="metric-card"><div class="metric-label">Confirmed</div><div class="metric-value mono">{{ metrics.confirmed_reservations }}</div></div>
+    <div class="metric-card"><div class="metric-label">Cancelled</div><div class="metric-value mono">{{ metrics.cancelled_reservations }}</div></div>
+    <div class="metric-card"><div class="metric-label">Paid revenue</div><div class="metric-value mono">{{ metrics.total_paid_revenue }}</div></div>
+</section>
+
+<section class="panel table-shell reveal reveal-delay-2">
+    <div class="panel-header panel-pad pb-0 mb-0">
+        <div>
+            <h2 class="section-title h4">Recent reservations</h2>
+            <p class="section-subtitle">Latest activity across all lots with driver contact information.</p>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="table mb-0 align-middle">
+            <thead>
+                <tr>
+                    <th>Driver phone</th>
+                    <th>Vehicle</th>
+                    <th>Lot</th>
+                    <th>Space</th>
+                    <th>Status</th>
+                    <th>Start</th>
+                    <th>End</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for reservation in recent_reservations %}
+                    <tr>
+                        <td class="mono">{{ reservation.user.userprofile.phone|default:reservation.user.username }}</td>
+                        <td class="mono">{{ reservation.vehicle.plate_no }}</td>
+                        <td class="fw-semibold">{{ reservation.space.lot.name }}</td>
+                        <td class="mono fw-bold">{{ reservation.space.space_code }}</td>
+                        <td><span class="status-badge status-{{ reservation.status }}">{{ reservation.get_status_display }}</span></td>
+                        <td>{{ reservation.start_time|date:"Y-m-d H:i" }}</td>
+                        <td>{{ reservation.end_time|date:"Y-m-d H:i" }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="7" class="text-muted">No reservation data yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

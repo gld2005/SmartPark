@@ -1,0 +1,67 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="SmartPark parking reservation and management system.">
+    <title>SmartPark</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="{% static 'parking/styles.css' %}" rel="stylesheet">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="app-shell">
+    <nav class="navbar navbar-expand-lg app-nav px-3 py-2">
+        <div class="container-fluid px-lg-2">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'parking:home' %}">
+                <span class="brand-mark">P</span>
+                <span>SmartPark</span>
+            </a>
+            <div class="ms-lg-auto d-flex align-items-center gap-2 flex-wrap nav-scroll">
+                <a class="nav-link-sp" href="{% url 'parking:home' %}">Home</a>
+                <a class="nav-link-sp" href="{% url 'parking:parking_search' %}">Search</a>
+                {% if user.is_authenticated %}
+                    {% if is_admin %}
+                        <a class="nav-link-sp" href="{% url 'parking:admin_user_list' %}">Users</a>
+                        <a class="nav-link-sp" href="{% url 'parking:admin_lot_list' %}">Lots</a>
+                        <a class="nav-link-sp" href="{% url 'parking:admin_space_list' %}">Spaces</a>
+                    {% else %}
+                        <a class="nav-link-sp" href="{% url 'parking:vehicle_list' %}">Vehicles</a>
+                        <a class="nav-link-sp" href="{% url 'parking:reservation_list' %}">Reservations</a>
+                    {% endif %}
+                    <span class="nav-user-pill">{{ user.userprofile.phone|default:user.username }}</span>
+                    <a class="btn btn-outline-secondary btn-sm" href="{% url 'parking:logout' %}">Logout</a>
+                {% else %}
+                    <a class="btn btn-outline-primary btn-sm" href="{% url 'parking:login' %}">Login</a>
+                    <a class="btn btn-primary btn-sm" href="{% url 'parking:register' %}">Register</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+    <main id="main-content" class="page-wrap">
+        {% if messages %}
+            <div class="container-fluid px-lg-2 mb-3">
+                {% for message in messages %}
+                    <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} mb-2" role="alert">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+    <footer class="app-footer">
+        <div class="app-footer-inner">
+            <div>
+                <div class="footer-brand">© 2026 SmartPark</div>
+                <div class="footer-copy">COMP3013 Database Management System Course Project</div>
+            </div>
+            <div class="footer-links" aria-label="Project notes">
+                <span>Reservations</span>
+                <span>CRUD</span>
+                <span>MySQL</span>
+            </div>
+        </div>
+    </footer>
+</div>
+</body>
+</html>

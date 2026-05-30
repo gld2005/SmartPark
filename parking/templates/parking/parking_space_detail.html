@@ -1,0 +1,117 @@
+{% extends "parking/base.html" %}
+
+{% block content %}
+<section class="panel panel-pad reveal mb-4 space-detail-hero">
+    <div class="panel-header">
+        <div>
+            <div class="page-kicker">Space detail</div>
+            <h1 class="section-title h2">{{ space.lot.name }} · Space {{ space.space_code }}</h1>
+            <p class="section-subtitle">{{ space.space_type.name }} · {% if space.supports_ev %}EV ready{% else %}No EV support{% endif %} · {{ space.get_status_display }}</p>
+        </div>
+        <a class="btn btn-outline-primary" href="{% url 'parking:parking_lot_detail' space.lot.pk %}{% if window_query %}?{{ window_query }}{% endif %}">Back to lot</a>
+    </div>
+
+    <div class="space-window-panel mt-3">
+        <form method="get" class="window-edit-form">
+            <input type="hidden" name="slot_date" value="{{ slot_date|date:'Y-m-d' }}">
+            <div class="window-edit-grid">
+                <div>
+                    <label class="form-label" for="start_date">Start date</label>
+                    <input class="form-control" id="start_date" name="start_date" type="date" value="{% if start_time %}{{ start_time|date:'Y-m-d' }}{% endif %}">
+                </div>
+                <div>
+                    <label class="form-label" for="start_time_slot">Start time</label>
+                    <select class="form-select" id="start_time_slot" name="start_time_slot">
+                        {% for value,label in time_choices %}
+                            <option value="{{ value }}" {% if start_time and start_time|date:'H:i' == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label" for="end_date">End date</label>
+                    <input class="form-control" id="end_date" name="end_date" type="date" value="{% if end_time %}{{ end_time|date:'Y-m-d' }}{% endif %}">
+                </div>
+                <div>
+                    <label class="form-label" for="end_time_slot">End time</label>
+                    <select class="form-select" id="end_time_slot" name="end_time_slot">
+                        {% for value,label in time_choices %}
+                            <option value="{{ value }}" {% if end_time and end_time|date:'H:i' == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="window-edit-action">
+                    <button class="btn btn-outline-primary w-100" type="submit">Update window</button>
+                </div>
+            </div>
+        </form>
+
+        <div class="space-price-row mt-3">
+            <div class="summary-card space-price-card">
+                <div><span>Selected window</span><strong>{% if start_time and end_time %}{{ start_time|date:"Y-m-d H:i" }} to {{ end_time|date:"Y-m-d H:i" }}{% else %}--{% endif %}</strong></div>
+                <div><span>Estimated parking fee</span><strong>{{ pricing.parking_fee }}</strong></div>
+                <div><span>Refundable deposit</span><strong>{{ pricing.deposit_amount }}</strong></div>
+                <div><span>Amount due if booked</span><strong>{{ pricing.amount_due }}</strong></div>
+            </div>
+            <div class="space-reserve-panel">
+                {% if can_reserve %}
+                    <div class="small text-muted mb-2">Review the fee and deposit before booking this space.</div>
+                    {% if reserve_url %}
+                        <a class="btn btn-primary w-100" href="{{ reserve_url }}">Reserve this window</a>
+                    {% else %}
+                        <button class="btn btn-outline-secondary w-100" type="button" disabled>Select a complete window</button>
+                    {% endif %}
+                {% else %}
+                    <div class="admin-note-card">
+                        <strong>Admin inspection mode</strong>
+                        <span>Reservations cannot be created from the administrator account.</span>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="panel panel-pad reveal reveal-delay-1">
+    <div class="panel-header slot-header">
+        <div>
+            <h2 class="section-title h4">Time-slot availability</h2>
+            <p class="section-subtitle">This page is for checking availability only. Each block is a 30-minute interval. The date defaults to the search start date and can be changed here.</p>
+        </div>
+        <div class="slot-legend">
+            <span class="legend-item"><span class="legend-dot dot-available"></span>Available</span>
+            <span class="legend-item"><span class="legend-dot dot-booked"></span>Booked</span>
+            <span class="legend-item"><span class="legend-dot dot-buffer"></span>Release buffer</span>
+        </div>
+    </div>
+
+    <form class="slot-date-filter" method="get">
+        {% if start_time and end_time %}
+            <input type="hidden" name="start_date" value="{{ start_time|date:'Y-m-d' }}">
+            <input type="hidden" name="start_time_slot" value="{{ start_time|date:'H:i' }}">
+            <input type="hidden" name="end_date" value="{{ end_time|date:'Y-m-d' }}">
+            <input type="hidden" name="end_time_slot" value="{{ end_time|date:'H:i' }}">
+        {% endif %}
+        <label class="form-label" for="slot_date">Schedule date</label>
+        <div class="slot-date-row">
+            <input class="form-control" id="slot_date" name="slot_date" type="date" value="{{ slot_date|date:'Y-m-d' }}">
+            <button class="btn btn-primary" type="submit">Update date</button>
+        </div>
+    </form>
+
+    <div class="slot-grid slot-grid-compact">
+        {% for slot in slots %}
+            <article class="slot-card slot-{{ slot.state }}">
+                <div class="mono fw-bold">{{ slot.start|date:"H:i" }}–{{ slot.end|date:"H:i" }}</div>
+                <div class="small text-muted">{{ slot.start|date:"Y-m-d" }}</div>
+                {% if slot.state == "available" %}
+                    <span class="status-badge status-available mt-2">Available</span>
+                {% elif slot.state == "buffer" %}
+                    <span class="status-badge status-held mt-2">Release buffer</span>
+                {% else %}
+                    <span class="status-badge status-reserved mt-2">{{ slot.label }}</span>
+                {% endif %}
+            </article>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

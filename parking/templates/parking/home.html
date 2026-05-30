@@ -1,0 +1,41 @@
+{% extends "parking/base.html" %}
+
+{% block content %}
+<section class="hero-grid">
+    <div class="hero-panel reveal">
+        <div class="page-kicker">Parking reservation system</div>
+        <h1 class="page-title">Find a space before the drive starts.</h1>
+        <p class="page-copy mb-4">SmartPark connects parking lots, spaces, vehicles, reservations, and payments in one clean workflow.</p>
+        <div class="d-flex flex-wrap gap-2">
+            {% if user.is_authenticated %}
+                {% if is_admin %}
+                    <a class="btn btn-primary" href="{% url 'parking:admin_dashboard' %}">Open admin dashboard</a>
+                {% else %}
+                    <a class="btn btn-primary" href="{% url 'parking:driver_dashboard' %}">Open driver dashboard</a>
+                    <a class="btn btn-outline-light" href="{% url 'parking:parking_search' %}">Search spaces</a>
+                {% endif %}
+            {% else %}
+                <a class="btn btn-primary" href="{% url 'parking:register' %}">Create driver account</a>
+                <a class="btn btn-outline-light" href="{% url 'parking:login' %}">Login</a>
+            {% endif %}
+        </div>
+    </div>
+    <aside class="hero-aside reveal reveal-delay-1">
+        <div class="signal-card">
+            <div class="signal-label">Workflow</div>
+            <div class="signal-value">Search</div>
+            <p class="page-copy mb-0">Filter by district, type, EV support, and time window.</p>
+        </div>
+        <div class="signal-card">
+            <div class="signal-label">Reservation</div>
+            <div class="signal-value">Lock</div>
+            <p class="page-copy mb-0">Create a booking and prevent overlapping reservations.</p>
+        </div>
+        <div class="signal-card">
+            <div class="signal-label">Admin</div>
+            <div class="signal-value">Control</div>
+            <p class="page-copy mb-0">Manage lots, spaces, and operational metrics.</p>
+        </div>
+    </aside>
+</section>
+{% endblock %}
